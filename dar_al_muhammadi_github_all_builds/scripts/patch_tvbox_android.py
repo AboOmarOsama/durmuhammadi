@@ -1,4 +1,4 @@
-import glob
+import glob, os, shutil
 
 manifest_path = 'tvbox/android/app/src/main/AndroidManifest.xml'
 m = open(manifest_path, 'r', encoding='utf-8').read()
@@ -32,18 +32,32 @@ open(manifest_path, 'w', encoding='utf-8').write(m)
 print('Patched TV Box AndroidManifest.xml')
 
 for jf in glob.glob('tvbox/android/app/src/main/java/**/MainActivity.java', recursive=True):
-    code = open(jf, 'r', encoding='utf-8').read()
-    if 'FLAG_KEEP_SCREEN_ON' not in code:
-        code = code.replace(
-            'public class MainActivity extends BridgeActivity {}',
-            'import android.os.Bundle;\nimport android.view.WindowManager;\n\n'
-            'public class MainActivity extends BridgeActivity {\n'
-            '    @Override\n'
-            '    public void onCreate(Bundle savedInstanceState) {\n'
-            '        super.onCreate(savedInstanceState);\n'
-            '        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);\n'
-            '    }\n'
-            '}'
-        )
-        open(jf, 'w', encoding='utf-8').write(code)
-        print('Patched', jf)
+    pkg_dir = os.path.dirname(jf)
+    shutil.copy('scripts/LocalLanServer.java', os.path.join(pkg_dir, 'LocalLanServer.java'))
+    code = (
+        'package sy.damascus.daralmuhammadi.tv;\n\n'
+        'import android.os.Bundle;\n'
+        'import android.view.View;\n'
+        'import android.view.WindowManager;\n'
+        'import com.getcapacitor.BridgeActivity;\n\n'
+        'public class MainActivity extends BridgeActivity {\n'
+        '    private LocalLanServer lanServer;\n'
+        '    @Override\n'
+        '    public void onCreate(Bundle savedInstanceState) {\n'
+        '        super.onCreate(savedInstanceState);\n'
+        '        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);\n'
+        '        getWindow().getDecorView().setSystemUiVisibility(\n'
+        '            View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY\n'
+        '        );\n'
+        '        lanServer = new LocalLanServer(this, 8080);\n'
+        '        lanServer.start();\n'
+        '    }\n'
+        '    @Override\n'
+        '    public void onDestroy() {\n'
+        '        if (lanServer != null) lanServer.stop();\n'
+        '        super.onDestroy();\n'
+        '    }\n'
+        '}\n'
+    )
+    open(jf, 'w', encoding='utf-8').write(code)
+    print('Patched MainActivity.java + installed LocalLanServer.java in', pkg_dir)

@@ -1,6 +1,6 @@
 {
   "name": "dar-al-muhammadi-tvbox",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.1.0",

@@ -1,6 +1,6 @@
 {
   "name": "dar-al-muhammadi-dashboard-desktop",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "لوحة تحكم شاشات جامع الدر المحمدي — نسخة الويندوز",
   "main": "main.js",
   "scripts": {
