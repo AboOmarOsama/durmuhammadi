@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -65,7 +66,9 @@ public class LocalLanServer {
             File f = cfgFile();
             if (!f.exists()) return;
             byte[] buf = new byte[(int) f.length()];
-            try (FileInputStream fis = new FileInputStream(f)) { fis.read(buf); }
+            try (FileInputStream fis = new FileInputStream(f)) {
+                int ignored = fis.read(buf);
+            }
             savedCfg = new JSONObject(new String(buf, StandardCharsets.UTF_8));
             cfgSeq = ++seq;
         } catch (Exception ignored) {}
@@ -116,7 +119,9 @@ public class LocalLanServer {
             }
 
             if ("OPTIONS".equalsIgnoreCase(method)) {
-                sendJson(out, 200, "{"ok":true}");
+                JSONObject ok = new JSONObject();
+                ok.put("ok", true);
+                sendJson(out, 200, ok.toString());
                 socket.close();
                 return;
             }
@@ -168,19 +173,28 @@ public class LocalLanServer {
                     cmdQueue.add(obj);
                     while (cmdQueue.size() > 30) cmdQueue.remove(0);
                 }
-                sendJson(out, 200, "{"ok":true,"seq":" + seq + "}");
+                JSONObject res = new JSONObject();
+                res.put("ok", true);
+                res.put("seq", seq);
+                sendJson(out, 200, res.toString());
             } else if ("POST".equalsIgnoreCase(method) && path.startsWith("/api/config")) {
                 JSONObject incoming = new JSONObject(body.isEmpty() ? "{}" : body);
-                java.util.Iterator<String> keys = incoming.keys();
+                Iterator<String> keys = incoming.keys();
                 while (keys.hasNext()) {
                     String k = keys.next();
                     savedCfg.put(k, incoming.get(k));
                 }
                 cfgSeq = ++seq;
                 saveCfgToDisk();
-                sendJson(out, 200, "{"ok":true,"cfgSeq":" + cfgSeq + "}");
+                JSONObject res = new JSONObject();
+                res.put("ok", true);
+                res.put("cfgSeq", cfgSeq);
+                sendJson(out, 200, res.toString());
             } else {
-                sendJson(out, 200, "{"ok":true,"service":"DarAlMuhammadiTV"}");
+                JSONObject res = new JSONObject();
+                res.put("ok", true);
+                res.put("service", "DarAlMuhammadiTV");
+                sendJson(out, 200, res.toString());
             }
             socket.close();
         } catch (Exception e) {

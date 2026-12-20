@@ -1,6 +1,7 @@
 import glob, os, shutil
 
-manifest_path = 'tvbox/android/app/src/main/AndroidManifest.xml'
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+manifest_path = os.path.join(BASE_DIR, 'tvbox', 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
 m = open(manifest_path, 'r', encoding='utf-8').read()
 
 perms = [
@@ -29,11 +30,14 @@ if 'android.intent.category.HOME' not in m:
     )
 
 open(manifest_path, 'w', encoding='utf-8').write(m)
-print('Patched TV Box AndroidManifest.xml')
+print('Patched TV Box AndroidManifest.xml at', manifest_path)
 
-for jf in glob.glob('tvbox/android/app/src/main/java/**/MainActivity.java', recursive=True):
+java_glob = os.path.join(BASE_DIR, 'tvbox', 'android', 'app', 'src', 'main', 'java', '**', 'MainActivity.java')
+lan_server_src = os.path.join(BASE_DIR, 'scripts', 'LocalLanServer.java')
+
+for jf in glob.glob(java_glob, recursive=True):
     pkg_dir = os.path.dirname(jf)
-    shutil.copy('scripts/LocalLanServer.java', os.path.join(pkg_dir, 'LocalLanServer.java'))
+    shutil.copy(lan_server_src, os.path.join(pkg_dir, 'LocalLanServer.java'))
     code = (
         'package sy.damascus.daralmuhammadi.tv;\n\n'
         'import android.os.Bundle;\n'
