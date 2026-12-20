@@ -1,0 +1,9 @@
+{
+  "appId": "sy.damascus.daralmuhammadi.tv",
+  "appName": "شاشة جامع الدر المحمدي",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

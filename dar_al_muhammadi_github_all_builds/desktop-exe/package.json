@@ -1,0 +1,27 @@
+{
+  "name": "dar-al-muhammadi-dashboard-desktop",
+  "version": "1.0.0",
+  "description": "لوحة تحكم شاشات جامع الدر المحمدي — نسخة الويندوز",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "sy.damascus.daralmuhammadi.desktop",
+    "productName": "DarAlMuhammadi-Dashboard",
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}

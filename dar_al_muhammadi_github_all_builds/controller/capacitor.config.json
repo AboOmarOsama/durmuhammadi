@@ -1,0 +1,9 @@
+{
+  "appId": "sy.damascus.daralmuhammadi.controller",
+  "appName": "تحكم جامع الدر المحمدي",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}
