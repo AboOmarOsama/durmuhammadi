@@ -9,22 +9,26 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * خادم LAN محلي مدمج في نسخة Android TV Box (الإصدار V6.0 — منفذ 8080، بدون مكتبات خارجية).
- * يدعم: /api/ping, /api/poll, /api/command, /api/config, /api/status, /api/ota
- * متوافق مع CORS Simple Requests و Private Network Access.
+ * خادم LAN محلي مدمج في نسخة Android TV Box (الإصدار V6.1 — TX3 Mini Safe).
+ * يستخدم ThreadPool محدود (4 خيوط) لمنع استنزاف الذاكرة أو خروج التطبيق على أجهزة 2GB RAM.
+ * يدعم المزامنة التلقائية للساعة (syncedTimeMs) عند اتصال الجوال أو الكمبيوتر.
  */
 public class LocalLanServer {
     private static final String TAG = "DarLocalLanServer";
     private final int port;
     private final Context appContext;
     private ServerSocket serverSocket;
+    private ExecutorService pool;
     private volatile boolean running = false;
 
     private final AtomicLong cmdSeq = new AtomicLong(0);
     private final AtomicLong cfgSeq = new AtomicLong(0);
+    private final AtomicLong syncedClockOffsetMs = new AtomicLong(0);
     private final CopyOnWriteArrayList<JSONObject> commands = new CopyOnWriteArrayList<>();
     private volatile JSONObject latestCfg = new JSONObject();
     private volatile JSONObject latestStatus = new JSONObject();
@@ -37,6 +41,7 @@ public class LocalLanServer {
     public void start() {
         if (running) return;
         running = true;
+        pool = Executors.newFixedThreadPool(4);
         Thread t = new Thread(() -> {
             try {
                 serverSocket = new ServerSocket();
@@ -44,8 +49,12 @@ public class LocalLanServer {
                 serverSocket.bind(new InetSocketAddress("0.0.0.0", port));
                 Log.i(TAG, "LAN server listening on 0.0.0.0:" + port);
                 while (running) {
-                    Socket client = serverSocket.accept();
-                    new Thread(() -> handleClient(client)).start();
+                    final Socket client = serverSocket.accept();
+                    if (pool != null && !pool.isShutdown()) {
+                        pool.execute(() -> handleClient(client));
+                    } else {
+                        try { client.close(); } catch (Exception ignored) {}
+                    }
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Server stopped: " + e.getMessage());
@@ -58,6 +67,18 @@ public class LocalLanServer {
     public void stop() {
         running = false;
         try { if (serverSocket != null) serverSocket.close(); } catch (Exception ignored) {}
+        try { if (pool != null) pool.shutdownNow(); } catch (Exception ignored) {}
+    }
+
+    private void recordClientTime(long clientMs) {
+        if (clientMs > 1735689600000L) {
+            syncedClockOffsetMs.set(clientMs - System.currentTimeMillis());
+        }
+    }
+
+    private long getSyncedTimeMs() {
+        long off = syncedClockOffsetMs.get();
+        return off != 0 ? (System.currentTimeMillis() + off) : 0L;
     }
 
     private String getLocalIpAddress() {
@@ -87,7 +108,7 @@ public class LocalLanServer {
 
     private void handleClient(Socket socket) {
         try {
-            socket.setSoTimeout(10000);
+            socket.setSoTimeout(8000);
             BufferedInputStream in = new BufferedInputStream(socket.getInputStream());
             OutputStream out = socket.getOutputStream();
 
@@ -129,7 +150,7 @@ public class LocalLanServer {
             if ("/api/ping".equals(path)) {
                 JSONObject resp = new JSONObject();
                 resp.put("ok", true);
-                resp.put("version", "6.0");
+                resp.put("version", "6.1");
                 resp.put("ip", getLocalIpAddress());
                 resp.put("port", port);
                 sendJson(out, 200, resp.toString());
@@ -138,6 +159,8 @@ public class LocalLanServer {
                 for (String kv : query.split("&")) {
                     if (kv.startsWith("since=")) {
                         try { since = Long.parseLong(kv.substring(6)); } catch (Exception ignored) {}
+                    } else if (kv.startsWith("clientTimeMs=")) {
+                        try { recordClientTime(Long.parseLong(kv.substring(13))); } catch (Exception ignored) {}
                     }
                 }
                 JSONArray pending = new JSONArray();
@@ -146,17 +169,22 @@ public class LocalLanServer {
                 }
                 JSONObject resp = new JSONObject();
                 resp.put("ok", true);
-                resp.put("version", "6.0");
+                resp.put("version", "6.1");
                 resp.put("ip", getLocalIpAddress());
                 resp.put("port", port);
                 resp.put("seq", cmdSeq.get());
                 resp.put("cfgSeq", cfgSeq.get());
                 resp.put("cfg", latestCfg);
                 resp.put("status", latestStatus);
+                long synced = getSyncedTimeMs();
+                if (synced > 0) resp.put("syncedTimeMs", synced);
                 resp.put("commands", pending);
                 sendJson(out, 200, resp.toString());
             } else if ("/api/command".equals(path) && "POST".equalsIgnoreCase(method)) {
                 JSONObject req = new JSONObject(bodyStr.isEmpty() ? "{}" : bodyStr);
+                if (req.has("clientTimeMs")) {
+                    recordClientTime(req.optLong("clientTimeMs", 0L));
+                }
                 long seq = cmdSeq.incrementAndGet();
                 JSONObject item = new JSONObject();
                 item.put("seq", seq);
@@ -165,7 +193,7 @@ public class LocalLanServer {
                     item.put("payload", req.get("payload"));
                 }
                 commands.add(item);
-                while (commands.size() > 80) commands.remove(0);
+                while (commands.size() > 60) commands.remove(0);
                 JSONObject resp = new JSONObject();
                 resp.put("ok", true);
                 resp.put("seq", seq);
