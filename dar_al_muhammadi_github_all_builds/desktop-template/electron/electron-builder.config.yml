@@ -1,0 +1,15 @@
+appId: sy.damascus.daralmuhammadi.desktop
+productName: جامع الدر المحمدي
+asar: true
+directories:
+  output: dist
+files:
+  - www/**/*
+  - electron/**/*.cjs
+  - package.json
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+artifactName: "${productName}-${version}-Windows-Portable.${ext}"

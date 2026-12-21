@@ -1,0 +1,11 @@
+{
+  "name": "dar-al-muhammadi-desktop",
+  "version": "6.1.0",
+  "private": true,
+  "description": "Dar Al-Muhammadi dashboard and LAN TV controller",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --config electron/electron-builder.config.yml"
+  }
+}

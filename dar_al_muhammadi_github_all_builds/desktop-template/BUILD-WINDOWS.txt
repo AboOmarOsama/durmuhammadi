@@ -1,0 +1,13 @@
+Windows desktop build template
+
+1) Install Node.js LTS on the Windows build PC.
+2) Open PowerShell in this folder.
+3) Run: npm install --save-dev electron electron-builder
+4) Run: npm run start
+5) Confirm the dashboard opens in role=both and the API starts on port 8080.
+6) Run: npm run dist:win
+7) The portable EXE is written to dist/.
+
+If the project already has an Electron main process or package.json, merge the relevant parts instead of replacing its files.
+
+The app needs Windows Defender Firewall permission for TCP 8080 on Private networks only. Do not expose port 8080 to Public networks or the Internet.
