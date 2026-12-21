@@ -1,0 +1,47 @@
+{
+  "name": "dar-al-muhammadi-smart-mosque",
+  "version": "6.0.0",
+  "description": "جامع الدر المحمدي — نظام العرض الذكي للمساجد (Android TV + Mobile Controller + Windows Portable)",
+  "main": "electron/main.js",
+  "scripts": {
+    "prepare:tv": "node scripts/prepare-build.js tv",
+    "prepare:controller": "node scripts/prepare-build.js controller",
+    "prepare:desktop": "node scripts/prepare-build.js both",
+    "desktop:start": "npm run prepare:desktop && electron .",
+    "desktop:build:win": "npm run prepare:desktop && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "sy.damascus.daralmuhammadi.desktop",
+    "productName": "DarAlMuhammadi",
+    "directories": {
+      "output": "release-win"
+    },
+    "files": [
+      "electron/**/*",
+      "dist-desktop/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "DarAlMuhammadi-V${version}-Windows-Portable.exe"
+    }
+  }
+}

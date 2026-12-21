@@ -1,0 +1,12 @@
+{
+  "appId": "sy.damascus.daralmuhammadi.tv",
+  "appName": "جامع الدر المحمدي TV",
+  "webDir": "dist-tv",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
