@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>جامع الدر المحمدي — نظام العرض الذكي الشامل (V5.0)</title>
+<title>جامع الدر المحمدي — نظام العرض الذكي الشامل (V6.0)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800;900&family=Amiri+Quran&family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -79,7 +79,8 @@
   --btn-text: #071610;
 }
 
-:root { --u: min(1vw, 1.7778vh); } /* 1vw على شاشة 16:9، وتتقلص تلقائياً إذا كانت الشاشة أعرض (21:9) */
+:root { --u: 1vw;
+  --u: min(1vw, 1.7778vh); } /* 1vw على شاشة 16:9، وتتقلص تلقائياً إذا كانت الشاشة أعرض (21:9) */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
@@ -408,7 +409,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .glass-countdown-pill::before {
   content: '';
-  position: absolute; inset: -1.5px; border-radius: inherit; padding: 2px;
+  position: absolute; top: -1.5px; right: -1.5px; bottom: -1.5px; left: -1.5px; border-radius: inherit; padding: 2px;
   background: conic-gradient(from var(--glow-angle), transparent 0deg, transparent 220deg, rgba(212,193,144,0.35) 265deg, #f3e2b3 310deg, rgba(111,211,167,0.75) 340deg, transparent 360deg);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -489,7 +490,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .prayer-card.next::before {
   content: '';
-  position: absolute; inset: -1.5px; border-radius: inherit; padding: 2.5px;
+  position: absolute; top: -1.5px; right: -1.5px; bottom: -1.5px; left: -1.5px; border-radius: inherit; padding: 2.5px;
   background: conic-gradient(from var(--glow-angle), transparent 0deg, transparent 210deg, rgba(212,193,144,0.4) 255deg, #f6e6b8 305deg, rgba(111,211,167,0.85) 338deg, transparent 360deg);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -1959,7 +1960,7 @@ body[data-low-power="true"] *, body[data-low-power="true"] *::before, body[data-
 #tv-laser-pointer.show { opacity: 1; }
 #tv-laser-pointer .laser-halo {
   position: absolute;
-  inset: -8px;
+  top: -8px; right: -8px; bottom: -8px; left: -8px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--laser-color) 0%, transparent 72%);
   opacity: 0.65;
@@ -1967,7 +1968,7 @@ body[data-low-power="true"] *, body[data-low-power="true"] *::before, body[data-
 }
 #tv-laser-pointer .laser-core {
   position: absolute;
-  inset: 4px;
+  top: 4px; right: 4px; bottom: 4px; left: 4px;
   border-radius: 50%;
   background: #ffffff;
   border: 3px solid var(--laser-color);
@@ -1975,7 +1976,7 @@ body[data-low-power="true"] *, body[data-low-power="true"] *::before, body[data-
 }
 #tv-laser-pointer .laser-ripple {
   position: absolute;
-  inset: -14px;
+  top: -14px; right: -14px; bottom: -14px; left: -14px;
   border-radius: 50%;
   border: 3px solid var(--laser-color);
   opacity: 0;
@@ -2408,7 +2409,7 @@ body[data-low-power="true"] *, body[data-low-power="true"] *::before, body[data-
           <div class="panel-card">
             <h3>🚨 شريط التنبيه العاجل الفوري (يظهر فوق أي شاشة)</h3>
             <p class="hint">أرسل تنبيهاً طارئاً فوراً إلى شاشة المسجد (مثل تنبيه سيارة أو تأخير إقامة) دون تعديل الإعلانات.</p>
-            <div class="field-row"><input type="text" id="urgent-msg-input" placeholder="مثال: يرجى من صاحب السيارة البيضاء عند المدخل تحريكها فوراً"></div>
+            <div class="field-row"><input type="text" id="urgent-msg-input" placeholder="مثال: إخوتنا المصلّين الكرام: سيُغلق المسجد بعد 10 دقائق، يرجى إتمام صلاتكم والتفضّل بالانصراف وجزاكم الله خيراً"></div>
             <div class="field-inline">
               <div class="field-row">
                 <label>مدة الظهور (ثانية)</label>
@@ -3147,11 +3148,11 @@ body[data-low-power="true"] *, body[data-low-power="true"] *::before, body[data-
         <div class="tvr-card">
           <div class="tvr-card-title">🚨 بث تنبيه عاجل فوري على التلفزيون</div>
           <div class="tvr-preset-chips">
-            <button type="button" class="tvr-preset-chip" data-alert-preset="الرجاء تحريك السيارة التي تغلق مخرج المسجد فوراً، جزاكم الله خيراً.">🚗 تحريك سيارة</button>
+            <button type="button" class="tvr-preset-chip" data-alert-preset="إخوتنا المصلّين الكرام: سيُغلق المسجد بعد 10 دقائق، يرجى إتمام صلاتكم والتفضّل بالانصراف، تقبّل الله طاعاتكم وجزاكم الله خيراً.">🕌 إغلاق المسجد (10 د)</button>
             <button type="button" class="tvr-preset-chip" data-alert-preset="يرجى إغلاق الهواتف المحمولة أو وضعها على الصامت قبل إقامة الصلاة.">📵 إغلاق الهواتف</button>
             <button type="button" class="tvr-preset-chip" data-alert-preset="يرجى التزام الهدوء والإنصات أثناء الدرس العلمي، بارك الله فيكم.">🔇 الهدوء أثناء الدرس</button>
           </div>
-          <textarea id="tvr-urgent-txt" class="tvr-inp" rows="3" placeholder="اكتب نص التنبيه هنا... مثال: الرجاء تحريك السيارة البيضاء عند الباب الشرقي"></textarea>
+          <textarea id="tvr-urgent-txt" class="tvr-inp" rows="3" placeholder="اكتب نص التنبيه هنا... مثال: إخوتنا المصلّين الكرام: سيُغلق المسجد بعد 10 دقائق، يرجى إتمام صلاتكم والتفضّل بالانصراف وجزاكم الله خيراً"></textarea>
           <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
             <label for="tvr-urgent-sec" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">مدة العرض:</label>
             <select id="tvr-urgent-sec" class="tvr-inp" style="padding:8px 10px;">
@@ -3295,6 +3296,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const STORAGE_KEY = 'dar_muhammadi_signage_v5';
   // ================= 0. إعدادات النسخ الثلاث (TV APK / Mobile APK / Windows EXE) =================
   const APP_VERSION = '6.0.0';
+  // V6.0: ضمان وحدة القياس المرنة (--u) بالبكسل الفعلي على جميع أجهزة Android TV Box (حتى WebView القديم)
+  (function initFluidUnitPolyfill() {
+    function syncFluidU() {
+      try {
+        var w = Math.max(window.innerWidth || document.documentElement.clientWidth || 1280, 320);
+        var h = Math.max(window.innerHeight || document.documentElement.clientHeight || 720, 320);
+        var uPx = (w <= 760 && h > w) ? (w / 100) : Math.min(w / 100, (h * 1.7778) / 100);
+        document.documentElement.style.setProperty('--u', uPx.toFixed(3) + 'px');
+      } catch (e) {}
+    }
+    syncFluidU();
+    window.addEventListener('resize', syncFluidU);
+    window.addEventListener('orientationchange', function() { setTimeout(syncFluidU, 150); });
+  })();
+
   const URL_PARAMS = new URLSearchParams(window.location.search || '');
   const BUILD_CONFIG = Object.assign({
     role: URL_PARAMS.get('role') || 'both',
@@ -5531,49 +5547,90 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   });
 
 
-  // ربط شاشة الـ TV Box بالخادم المحلي المدمج (LocalLanServer على المنفذ 8080)
+  // V6.0: ربط شاشة الـ TV Box (والديسكتوب) بالخادم المحلي المدمج (LocalLanServer على المنفذ 8080)
   (function initTvBoxLanBridge() {
-    if (cfg.deviceRole !== 'tv') return;
-    document.body.setAttribute('data-tv-only', 'true');
+    if (cfg.deviceRole === 'controller') return;
+    if (cfg.deviceRole === 'tv') {
+      document.body.setAttribute('data-tv-only', 'true');
+    }
     var badge = document.getElementById('tv-lan-badge');
-    var lastSeq = 0, lastCfgSeq = 0, inFlight = false;
-    if (badge && !isLanEnvironmentAllowed()) { badge.textContent = '📺 وضع شاشة TV Box (معاينة محلية)'; badge.classList.add('show'); return; }
+    var lastSeq = -1, lastCfgSeq = 0, inFlight = false, statusTick = 0;
+    if (!isLanEnvironmentAllowed()) {
+      if (badge && cfg.deviceRole === 'tv') {
+        badge.textContent = '📺 وضع شاشة TV Box (معاينة محلية)';
+        badge.classList.add('show');
+      }
+      return;
+    }
+    var lanPort = cfg.lanPort || BUILD_CONFIG.lanPort || 8080;
+    var localBase = 'http://127.0.0.1:' + lanPort;
+
+    function pushLocalStatus() {
+      try {
+        var st = {
+          mode: activeMode,
+          mushafPage: currentMushafPage || 1,
+          lessonName: (lessonItems[currentLessonIdx] && lessonItems[currentLessonIdx].name) || '',
+          version: APP_VERSION,
+          ts: Date.now()
+        };
+        fetch(localBase + '/api/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify(st)
+        }).catch(function() {});
+      } catch (e) {}
+    }
+
     function pollLan() {
-      if (inFlight) return; // لا نكدّس طلبات إذا تأخر الخادم المحلي
+      if (inFlight) return;
       inFlight = true;
       var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var tmo = ctl ? setTimeout(function() { ctl.abort(); }, 3000) : null;
-      fetch('http://127.0.0.1:8080/api/poll?since=' + lastSeq, ctl ? { signal: ctl.signal } : undefined)
+      var tmo = ctl ? setTimeout(function() { try { ctl.abort(); } catch(e) {} }, 2800) : null;
+      var sinceParam = lastSeq < 0 ? 0 : lastSeq;
+      fetch(localBase + '/api/poll?since=' + sinceParam + '&_t=' + Date.now(), ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' })
         .then(function(r) { return r.json(); })
         .then(function(data) {
-          if (!data) return;
-          if (badge && data.ip) {
-            badge.textContent = '📡 ' + data.ip + ':' + (data.port || 8080);
+          if (!data || !data.ok) return;
+          if (badge && data.ip && data.ip !== '127.0.0.1') {
+            badge.textContent = '📡 ' + data.ip + ':' + (data.port || lanPort);
             badge.classList.add('show');
           }
-          if (data.cfg && data.cfgSeq && data.cfgSeq !== lastCfgSeq) {
+          if (lastSeq < 0) {
+            lastSeq = Number(data.seq || 0);
+            lastCfgSeq = Number(data.cfgSeq || 0);
+            pushLocalStatus();
+            return;
+          }
+          if (data.cfg && data.cfgSeq && data.cfgSeq !== lastCfgSeq && Object.keys(data.cfg).length > 0) {
             lastCfgSeq = data.cfgSeq;
-            cfg = normalizeCfg(Object.assign({}, cfg, data.cfg, { deviceRole: 'tv' }));
+            var keepRole = cfg.deviceRole;
+            cfg = normalizeCfg(Object.assign({}, cfg, data.cfg, { deviceRole: keepRole }));
             safeWriteStorage(cfg);
             applyThemeAndMeta();
             applyLessonToolbarPrefs();
             updateClockAndPrayers();
+            showToast('✅ تم استلام تحديث الإعدادات عبر الشبكة');
           }
-          if (Array.isArray(data.commands)) {
+          if (Array.isArray(data.commands) && data.commands.length) {
             data.commands.forEach(function(item) {
-              if (item.seq > lastSeq) {
-                lastSeq = item.seq;
-                handleRemoteCommand(item.cmd, item.payload);
+              var seqNum = Number(item.seq || 0);
+              if (seqNum > lastSeq) {
+                lastSeq = seqNum;
+                try { handleRemoteCommand(item.cmd, item.payload); } catch (e) {}
               }
             });
+            pushLocalStatus();
           }
-          if (data.seq && data.seq > lastSeq) lastSeq = data.seq;
+          if (data.seq && Number(data.seq) > lastSeq) lastSeq = Number(data.seq);
+          statusTick++;
+          if (statusTick % 12 === 0) pushLocalStatus();
         })
         .catch(function() {})
         .then(function() { inFlight = false; if (tmo) clearTimeout(tmo); });
     }
-    setInterval(pollLan, 450);
-    setTimeout(pollLan, 300);
+    setInterval(pollLan, 350);
+    setTimeout(pollLan, 250);
   })();
 
   // ====== V6.0: بوابة الاتصال + القوائم المنفصلة + لوحة الماوس + الليزر الهوائي بالجيروسكوب ======
@@ -5705,15 +5762,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         fetch(base + '/api/command', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify({ cmd: cmd, payload: payload }),
           signal: ctl ? ctl.signal : undefined
         }).then(function(r) { return r.json(); }).then(function(d) {
           if (tmo) clearTimeout(tmo);
-          if (d && d.ok) { setOnline(true); if (!quiet) showToast('✅ تم التنفيذ على شاشة التلفزيون'); }
+          if (d && d.ok) {
+            setOnline(true);
+            if (!quiet) showToast('✅ تم التنفيذ على شاشة التلفزيون');
+          } else {
+            showToast('⚠️ الخادم استجاب برفض الأمر');
+          }
         }).catch(function() {
           if (tmo) clearTimeout(tmo);
-          if (!quiet) showToast('⚠️ تعذر الوصول للتلفزيون — تأكد من الشبكة');
+          setOnline(false);
+          showToast('⚠️ تعذر إرسال الأمر للشاشة — تأكد من نفس شبكة الواي فاي');
         });
       } catch (e) {}
     };
@@ -5730,7 +5793,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         delete copy.deviceRole;
         fetch(base + '/api/config', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify(copy)
         }).then(function(r) { return r.json(); }).then(function(d) {
           if (d && d.ok) { setOnline(true); showToast('✅ تمت مزامنة الإعدادات مع التلفزيون'); }
@@ -5786,8 +5849,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var cmd = b.getAttribute('data-tvcmd');
           var val = b.getAttribute('data-tvval');
           var payload = val !== null ? (/^-?\d+(\.\d+)?$/.test(val) ? Number(val) : val) : null;
-          window._sendToTvBox(cmd, payload, true);
-          if (!isLocalDemo && cfg.deviceRole !== 'tv') handleRemoteCommand(cmd, payload);
+          window._sendToTvBox(cmd, payload, false);
+          if (isLocalDemo) handleRemoteCommand(cmd, payload);
         });
       });
       // أزرار التحريك 4 اتجاهات (أعلى/أسفل/يمين/يسار)
@@ -6245,8 +6308,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return;
     }
     if (!fileObj) return showToast('اختر ملف التحديث أولاً');
-    const ip = (document.getElementById('ctrl-ip-inp')?.value || cfg.lanIp || '192.168.1.50').trim();
-    const port = parseInt(document.getElementById('ctrl-port-inp')?.value || cfg.lanPort, 10) || 8080;
+    var _ipEl = document.getElementById('ctrl-ip-inp');
+    var _ptEl = document.getElementById('ctrl-port-inp');
+    const ip = ((_ipEl ? _ipEl.value : '') || cfg.lanIp || '192.168.1.50').trim();
+    const port = parseInt((_ptEl ? _ptEl.value : '') || cfg.lanPort, 10) || 8080;
     try {
       const xhr = new XMLHttpRequest(), fd = new FormData();
       fd.append('file', fileObj, fileObj.name);
@@ -6258,11 +6323,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     } catch (e) { stEl.textContent = '❌ خطأ غير متوقع أثناء الرفع'; }
   }
   const btnTabOta = document.getElementById('btn-tab-ota-upload'), btnTabOtaSim = document.getElementById('btn-tab-ota-sim');
-  if (btnTabOta) btnTabOta.addEventListener('click', () => { const f = document.getElementById('tab-ota-file')?.files?.[0]; if (!f) return showToast('اختر ملف التحديث أولاً'); runOtaProgress('tab', f, false); });
-  if (btnTabOtaSim) btnTabOtaSim.addEventListener('click', () => runOtaProgress('tab', document.getElementById('tab-ota-file')?.files?.[0] || null, true));
+  function _pickOtaFile(id) { var el = document.getElementById(id); return (el && el.files && el.files[0]) ? el.files[0] : null; }
+  if (btnTabOta) btnTabOta.addEventListener('click', () => { const f = _pickOtaFile('tab-ota-file'); if (!f) return showToast('اختر ملف التحديث أولاً'); runOtaProgress('tab', f, false); });
+  if (btnTabOtaSim) btnTabOtaSim.addEventListener('click', () => runOtaProgress('tab', _pickOtaFile('tab-ota-file'), true));
   const btnTvrOta = document.getElementById('tvr-btn-ota-upload'), btnTvrOtaSim = document.getElementById('tvr-btn-ota-sim');
-  if (btnTvrOta) btnTvrOta.addEventListener('click', () => { const f = document.getElementById('tvr-ota-file')?.files?.[0]; if (!f) return showToast('اختر ملف التحديث أولاً'); runOtaProgress('tvr', f, false); });
-  if (btnTvrOtaSim) btnTvrOtaSim.addEventListener('click', () => runOtaProgress('tvr', document.getElementById('tvr-ota-file')?.files?.[0] || null, true));
+  if (btnTvrOta) btnTvrOta.addEventListener('click', () => { const f = _pickOtaFile('tvr-ota-file'); if (!f) return showToast('اختر ملف التحديث أولاً'); runOtaProgress('tvr', f, false); });
+  if (btnTvrOtaSim) btnTvrOtaSim.addEventListener('click', () => runOtaProgress('tvr', _pickOtaFile('tvr-ota-file'), true));
 
   const btnExportManifest = document.getElementById('btn-export-build-manifest');
   if (btnExportManifest) btnExportManifest.addEventListener('click', () => {

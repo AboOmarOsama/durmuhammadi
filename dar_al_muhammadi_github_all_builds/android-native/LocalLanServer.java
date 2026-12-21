@@ -12,8 +12,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * خادم LAN محلي خفيف مدمج في نسخة Android TV Box (منفذ 8080، بدون مكتبات خارجية).
- * يدعم: /api/poll, /api/command, /api/config, /api/status, /api/ota
+ * خادم LAN محلي مدمج في نسخة Android TV Box (الإصدار V6.0 — منفذ 8080، بدون مكتبات خارجية).
+ * يدعم: /api/ping, /api/poll, /api/command, /api/config, /api/status, /api/ota
+ * متوافق مع CORS Simple Requests و Private Network Access.
  */
 public class LocalLanServer {
     private static final String TAG = "DarLocalLanServer";
@@ -40,8 +41,8 @@ public class LocalLanServer {
             try {
                 serverSocket = new ServerSocket();
                 serverSocket.setReuseAddress(true);
-                serverSocket.bind(new InetSocketAddress(port));
-                Log.i(TAG, "LAN server listening on port " + port);
+                serverSocket.bind(new InetSocketAddress("0.0.0.0", port));
+                Log.i(TAG, "LAN server listening on 0.0.0.0:" + port);
                 while (running) {
                     Socket client = serverSocket.accept();
                     new Thread(() -> handleClient(client)).start();
@@ -60,30 +61,36 @@ public class LocalLanServer {
     }
 
     private String getLocalIpAddress() {
+        String fallback = "127.0.0.1";
         try {
             Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
-            while (ifaces.hasMoreElements()) {
+            while (ifaces != null && ifaces.hasMoreElements()) {
                 NetworkInterface ni = ifaces.nextElement();
                 if (!ni.isUp() || ni.isLoopback()) continue;
+                String name = ni.getName() != null ? ni.getName().toLowerCase(Locale.US) : "";
+                if (name.startsWith("rmnet") || name.startsWith("tun") || name.startsWith("dummy")) continue;
                 Enumeration<InetAddress> addrs = ni.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress addr = addrs.nextElement();
                     if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
-                        return addr.getHostAddress();
+                        String ip = addr.getHostAddress();
+                        if (ip != null && (ip.startsWith("192.168.") || ip.startsWith("10.") || ip.startsWith("172."))) {
+                            return ip;
+                        }
+                        fallback = ip;
                     }
                 }
             }
         } catch (Exception ignored) {}
-        return "127.0.0.1";
+        return fallback;
     }
 
     private void handleClient(Socket socket) {
         try {
-            socket.setSoTimeout(8000);
-            InputStream rawIn = socket.getInputStream();
+            socket.setSoTimeout(10000);
+            BufferedInputStream in = new BufferedInputStream(socket.getInputStream());
             OutputStream out = socket.getOutputStream();
 
-            BufferedInputStream in = new BufferedInputStream(rawIn);
             String requestLine = readLine(in);
             if (requestLine == null || requestLine.isEmpty()) { socket.close(); return; }
 
@@ -102,7 +109,7 @@ public class LocalLanServer {
             }
 
             if ("OPTIONS".equalsIgnoreCase(method)) {
-                sendJson(out, 200, "{"ok":true}");
+                sendJson(out, 200, "{\"ok\":true}");
                 socket.close();
                 return;
             }
@@ -117,9 +124,16 @@ public class LocalLanServer {
                     read += n;
                 }
             }
-            String bodyStr = new String(bodyBytes, StandardCharsets.UTF_8);
+            String bodyStr = new String(bodyBytes, StandardCharsets.UTF_8).trim();
 
-            if ("/api/poll".equals(path)) {
+            if ("/api/ping".equals(path)) {
+                JSONObject resp = new JSONObject();
+                resp.put("ok", true);
+                resp.put("version", "6.0");
+                resp.put("ip", getLocalIpAddress());
+                resp.put("port", port);
+                sendJson(out, 200, resp.toString());
+            } else if ("/api/poll".equals(path)) {
                 long since = 0;
                 for (String kv : query.split("&")) {
                     if (kv.startsWith("since=")) {
@@ -132,6 +146,7 @@ public class LocalLanServer {
                 }
                 JSONObject resp = new JSONObject();
                 resp.put("ok", true);
+                resp.put("version", "6.0");
                 resp.put("ip", getLocalIpAddress());
                 resp.put("port", port);
                 resp.put("seq", cmdSeq.get());
@@ -146,17 +161,25 @@ public class LocalLanServer {
                 JSONObject item = new JSONObject();
                 item.put("seq", seq);
                 item.put("cmd", req.optString("cmd", ""));
-                item.put("payload", req.opt("payload"));
+                if (req.has("payload") && !req.isNull("payload")) {
+                    item.put("payload", req.get("payload"));
+                }
                 commands.add(item);
-                while (commands.size() > 60) commands.remove(0);
-                sendJson(out, 200, "{"ok":true,"seq":" + seq + "}");
+                while (commands.size() > 80) commands.remove(0);
+                JSONObject resp = new JSONObject();
+                resp.put("ok", true);
+                resp.put("seq", seq);
+                sendJson(out, 200, resp.toString());
             } else if ("/api/config".equals(path) && "POST".equalsIgnoreCase(method)) {
                 latestCfg = new JSONObject(bodyStr.isEmpty() ? "{}" : bodyStr);
                 long cSeq = cfgSeq.incrementAndGet();
-                sendJson(out, 200, "{"ok":true,"cfgSeq":" + cSeq + "}");
+                JSONObject resp = new JSONObject();
+                resp.put("ok", true);
+                resp.put("cfgSeq", cSeq);
+                sendJson(out, 200, resp.toString());
             } else if ("/api/status".equals(path) && "POST".equalsIgnoreCase(method)) {
                 latestStatus = new JSONObject(bodyStr.isEmpty() ? "{}" : bodyStr);
-                sendJson(out, 200, "{"ok":true}");
+                sendJson(out, 200, "{\"ok\":true}");
             } else if ("/api/ota".equals(path) && "POST".equalsIgnoreCase(method)) {
                 File otaDir = new File(appContext.getFilesDir(), "ota");
                 if (!otaDir.exists()) otaDir.mkdirs();
@@ -164,12 +187,17 @@ public class LocalLanServer {
                 try (FileOutputStream fos = new FileOutputStream(outFile)) {
                     fos.write(bodyBytes);
                 }
-                sendJson(out, 200, "{"ok":true,"saved":"" + outFile.getName() + "","bytes":" + bodyBytes.length + "}");
+                JSONObject resp = new JSONObject();
+                resp.put("ok", true);
+                resp.put("saved", outFile.getName());
+                resp.put("bytes", bodyBytes.length);
+                sendJson(out, 200, resp.toString());
             } else {
-                sendJson(out, 404, "{"ok":false,"error":"not_found"}");
+                sendJson(out, 404, "{\"ok\":false,\"error\":\"not_found\"}");
             }
             socket.close();
         } catch (Exception e) {
+            Log.w(TAG, "Client error: " + e.getMessage());
             try { socket.close(); } catch (Exception ignored) {}
         }
     }
@@ -191,7 +219,9 @@ public class LocalLanServer {
                 + "Content-Type: application/json; charset=utf-8\r\n"
                 + "Access-Control-Allow-Origin: *\r\n"
                 + "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-                + "Access-Control-Allow-Headers: Content-Type\r\n"
+                + "Access-Control-Allow-Headers: *\r\n"
+                + "Access-Control-Allow-Private-Network: true\r\n"
+                + "Cache-Control: no-store\r\n"
                 + "Content-Length: " + data.length + "\r\n"
                 + "Connection: close\r\n\r\n";
         out.write(headers.getBytes(StandardCharsets.UTF_8));
